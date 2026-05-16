@@ -48,9 +48,10 @@ RUN composer install \
 # Copy the application source.
 COPY . .
 
-# Optimize the autoloader and fix runtime permissions on the writable
-# directories Laravel needs.
-RUN composer dump-autoload --optimize --no-dev \
+# Create Laravel's writable directories before Composer runs package
+# discovery, then fix runtime permissions.
+RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+  && composer dump-autoload --optimize --no-dev \
   && chmod -R 775 storage bootstrap/cache \
   && chown -R www-data:www-data storage bootstrap/cache
 
